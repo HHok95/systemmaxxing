@@ -1,0 +1,10 @@
+AI Engineering Studio is an independent interface for the curriculum in `content/`.
+
+Curriculum text, diagrams, and examples:
+Copyright (c) 2026 Om Bharatiya
+Licensed under the MIT License. See `content/LICENSE`.
+Source: https://github.com/ombharatiya/ai-system-design-guide
+Pinned commit: 10bdeb25e7e461247d25634f2cc4a0800ae368f6
+
+The application code in this repository (everything outside `content/`) is
+licensed under the MIT License in the root `LICENSE` file.
