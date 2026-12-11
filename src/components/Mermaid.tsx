@@ -11,6 +11,7 @@ export function Mermaid({ chart }: { chart: string }) {
   useEffect(() => {
     let cancelled = false
     const id = `mmd${reactId}${theme}${Math.random().toString(36).slice(2, 8)}`
+    const dark = theme === 'dark'
     ;(async () => {
       try {
         const mermaid = (await import('mermaid')).default
@@ -19,11 +20,31 @@ export function Mermaid({ chart }: { chart: string }) {
           securityLevel: 'strict',
           suppressErrorRendering: true,
           fontFamily: 'Figtree, sans-serif',
-          theme: theme === 'dark' ? 'dark' : 'neutral',
+          theme: 'base',
+          themeVariables: {
+            fontFamily: 'Figtree, sans-serif',
+            fontSize: '15px',
+            darkMode: dark,
+            background: 'transparent',
+            primaryColor: dark ? '#1c1a17' : '#ffffff',
+            primaryTextColor: dark ? '#f6f1e8' : '#1c1915',
+            primaryBorderColor: dark ? 'rgba(246,241,232,0.16)' : 'rgba(28,25,21,0.16)',
+            secondaryColor: dark ? '#2a160c' : '#fff4eb',
+            secondaryTextColor: dark ? '#f6f1e8' : '#1c1915',
+            secondaryBorderColor: dark ? '#fb923c' : '#c2410c',
+            tertiaryColor: dark ? '#12110f' : '#f5f2eb',
+            tertiaryTextColor: dark ? '#f6f1e8' : '#1c1915',
+            lineColor: dark ? '#b7ad9f' : '#5f584e',
+            textColor: dark ? '#f6f1e8' : '#1c1915',
+            mainBkg: dark ? '#1c1a17' : '#ffffff',
+            nodeBorder: dark ? 'rgba(246,241,232,0.16)' : 'rgba(28,25,21,0.16)',
+            clusterBkg: dark ? '#1c1a17' : '#f5f2eb',
+          },
         })
         const rendered = await mermaid.render(id, chart.trim())
+        const cleaned = rendered.svg.replace(/\sfilter="url\([^"]+\)"/g, '')
         if (!cancelled) {
-          setSvg(rendered.svg)
+          setSvg(cleaned)
           setError(null)
         }
       } catch (err) {
@@ -51,14 +72,43 @@ export function Mermaid({ chart }: { chart: string }) {
 
   return (
     <>
-      <figure className="diagram-frame">
-        <button type="button" className="btn" style={{ position: 'absolute', right: 8, top: 8 }} onClick={() => setOpen(true)}>
-          Expand
-        </button>
-        <div dangerouslySetInnerHTML={{ __html: svg }} />
-      </figure>
+      <DiagramStage svg={svg} onFull={() => setOpen(true)} />
       {open ? <DiagramDialog svg={svg} onClose={() => setOpen(false)} /> : null}
     </>
+  )
+}
+
+function DiagramStage({ svg, onFull }: { svg: string; onFull: () => void }) {
+  const [view, setView] = useState({ x: 0, y: 0, s: 1 })
+  const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null)
+  const zoom = (factor: number) => setView((current) => ({ ...current, s: Math.min(2.6, Math.max(0.6, current.s * factor)) }))
+  return (
+    <figure className="diagram-frame">
+      <div className="diagram-tools">
+        <button type="button" aria-label="Zoom out" onClick={() => zoom(0.9)}>−</button>
+        <button type="button" aria-label="Zoom in" onClick={() => zoom(1.12)}>+</button>
+        <button type="button" aria-label="Reset view" onClick={() => setView({ x: 0, y: 0, s: 1 })}>Reset</button>
+        <button type="button" aria-label="Full screen" onClick={onFull}>Full</button>
+      </div>
+      <div
+        className="diagram-canvas"
+        onPointerDown={(event) => {
+          drag.current = { x: event.clientX, y: event.clientY, ox: view.x, oy: view.y }
+          event.currentTarget.setPointerCapture(event.pointerId)
+        }}
+        onPointerMove={(event) => {
+          if (!drag.current) return
+          setView((current) => ({
+            ...current,
+            x: drag.current!.ox + event.clientX - drag.current!.x,
+            y: drag.current!.oy + event.clientY - drag.current!.y,
+          }))
+        }}
+        onPointerUp={() => { drag.current = null }}
+      >
+        <div style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})`, transformOrigin: 'center top' }} dangerouslySetInnerHTML={{ __html: svg }} />
+      </div>
+    </figure>
   )
 }
 

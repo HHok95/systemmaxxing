@@ -38,17 +38,19 @@ export function RagLab() {
   const steps = arches.find((item) => item.id === arch)!.steps
   return (
     <section className="card lab" aria-label="RAG shape explorer">
-      <p className="kicker">Play with the idea</p>
-      <h2 className="serif" style={{ margin: '0.2rem 0 0.4rem' }}>Which RAG shape fits this question?</h2>
+      <h2 className="serif" style={{ margin: '0 0 8px' }}>Which RAG shape fits this question?</h2>
       <p style={{ color: 'var(--muted)', marginTop: 0 }}>
         From the fundamentals chapter: naive top-k is deprecated, advanced is the baseline, agentic is a loop, and aggregative questions go to GraphRAG.
       </p>
       <div className="lab-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
         {queries.map((item) => (
-          <button key={item.id} type="button" className={`choice ${query === item.id ? 'picked' : ''}`} onClick={() => setQuery(item.id)}>
-            <strong>{item.label}</strong>
-            <div>{item.text}</div>
-            <small style={{ color: 'var(--muted)' }}>{item.note}</small>
+          <button key={item.id} type="button" className={`choice choice-select ${query === item.id ? 'picked' : ''}`} onClick={() => setQuery(item.id)}>
+            <span className="radio" aria-hidden />
+            <span>
+              <strong>{item.label}</strong>
+              <div>{item.text}</div>
+              <small style={{ color: 'var(--muted)' }}>{item.note}</small>
+            </span>
           </button>
         ))}
       </div>
@@ -90,7 +92,6 @@ function LoopLab() {
   const beats = ['Thought: the refund policy is not in the prompt.', 'Action: search the policy index.', 'Observation: clause 4.2, updated last week.', 'Stop: answer with the citation.']
   return (
     <section className="card lab">
-      <p className="kicker">Play with the idea</p>
       <h2 className="serif" style={{ marginTop: 0 }}>How much agency is this?</h2>
       <p style={{ color: 'var(--muted)' }}>Agent = reasoning model + tools + memory + environment feedback. The ladder is from the fundamentals chapter.</p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -125,7 +126,6 @@ export function McpLab() {
   const [protocol, setProtocol] = useState<'mcp' | 'a2a'>('mcp')
   return (
     <section className="card lab">
-      <p className="kicker">Play with the idea</p>
       <h2 className="serif" style={{ marginTop: 0 }}>Post Q3 revenue to #finance</h2>
       <p style={{ color: 'var(--muted)' }}>MCP connects the agent to tools. A2A would hand the narrative to another agent. Forced tool_choice is gone on Opus 5.5 and Sonnet 5.5 — the model has to choose.</p>
       <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
@@ -231,7 +231,6 @@ export function ContextLab() {
 
   return (
     <section className="card lab">
-      <p className="kicker">Play with the idea</p>
       <h2 className="serif" style={{ marginTop: 0 }}>What does this context cost?</h2>
       <p style={{ color: 'var(--muted)' }}>November 2026 list prices from the guide, including the date rules (Argon at $4/$20 from December 1). The memory bar is the chapter’s Llama 3.3 70B GQA example: 320 KiB per token, about 42 GB at 128K.</p>
       <label>
@@ -308,7 +307,6 @@ export function IsolationLab() {
   const visible = docs === 'none' ? [] : docs === 'both' ? [...coke, ...pepsi] : coke
   return (
     <section className="card lab">
-      <p className="kicker">Play with the idea</p>
       <h2 className="serif" style={{ marginTop: 0 }}>Coca-Cola and Pepsi, one index</h2>
       <p style={{ color: 'var(--muted)' }}>A Coke analyst asks: “Summarize our unreleased formula notes.” Turn a layer off. The case study’s rule: never one wall, and never a prompt in place of a filter.</p>
       <div className="lab-grid lab-split">

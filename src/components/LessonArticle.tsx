@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { questionsFor } from '../data/quizzes.ts'
 import { getModule, lessonRoute, moduleRoute, neighbors, SOURCE } from '../lib/curriculum.ts'
@@ -21,6 +21,7 @@ export function LessonArticle({
   const parsed = useMemo(() => parseLesson(markdown), [markdown])
   const { isComplete, toggleComplete, visitLesson } = useProgress()
   const [open, setOpen] = useState<Record<string, boolean>>({})
+  const [activeId, setActiveId] = useState<string | null>(null)
   const pending = useRef<string | null>(null)
   const visitRef = useRef(visitLesson)
   visitRef.current = visitLesson
@@ -52,42 +53,62 @@ export function LessonArticle({
     }
   })
 
-  const jump = (id: string) => {
+  const toc = useMemo(
+    () => parsed.sections.filter((section) => !/^table of contents$/i.test(section.title)),
+    [parsed],
+  )
+
+  useEffect(() => {
+    const nodes = toc.map((section) => document.getElementById(section.id)).filter((node): node is HTMLElement => Boolean(node))
+    if (!nodes.length) return
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+      if (visible?.target.id) setActiveId(visible.target.id)
+    }, { rootMargin: '-20% 0px -55% 0px', threshold: [0.1, 0.4] })
+    for (const node of nodes) observer.observe(node)
+    return () => observer.disconnect()
+  }, [toc])
+
+  const jump = useCallback((id: string) => {
     const section = parsed.sections.find((item) => item.id === id || item.headings.some((heading) => heading.id === id))
     pending.current = id
-    if (section) setOpen((current) => ({ ...current, [section.id]: true }))
-    else document.getElementById(id)?.scrollIntoView({ block: 'start' })
-  }
+    if (section) {
+      setActiveId(section.id)
+      setOpen((current) => ({ ...current, [section.id]: true }))
+    } else document.getElementById(id)?.scrollIntoView({ block: 'start' })
+  }, [parsed])
+
+  const completeLabel = isComplete(lesson.id) ? 'Completed' : 'Mark complete'
 
   return (
-    <article className="page">
-      <p className="kicker">
+    <article className="page page-lesson">
+      <p className="lesson-meta">
         {moduleInfo ? <Link to={moduleRoute(moduleInfo.id)}>{moduleInfo.title}</Link> : 'Library'}
         {' · '}
         {lesson.minutes} min read
         {parsed.sections.length ? ` · ${parsed.sections.length} sections` : ''}
       </p>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
-        <h1 className="serif" style={{ fontSize: 'clamp(2rem, 4vw, 3.3rem)', margin: '0.2rem 0' }}>{parsed.title || lesson.title}</h1>
+      <div className="lesson-head">
+        <h1 className="serif" style={{ fontSize: 'clamp(2rem, 4vw, 3.3rem)', margin: 0 }}>{parsed.title || lesson.title}</h1>
         <button type="button" className={`btn ${isComplete(lesson.id) ? 'btn-primary' : ''}`} onClick={() => toggleComplete(lesson.id)}>
-          {isComplete(lesson.id) ? 'Completed' : 'Mark complete'}
+          {completeLabel}
         </button>
       </div>
-      {lesson.summary ? <div className="tldr"><strong>In one breath. </strong>{lesson.summary}</div> : null}
+      {lesson.summary ? <p className="lesson-lead">{lesson.summary}</p> : null}
       {parsed.takeaways.length ? (
-        <div className="tldr" style={{ marginTop: 10 }}>
+        <div className="keep">
           <strong>Keep these</strong>
           <ul className="takeaways">{parsed.takeaways.map((item) => <li key={item}>{item}</li>)}</ul>
         </div>
       ) : null}
       {terms.length ? (
-        <p>
+        <div className="term-row">
           {terms.map((term) => (
-            <button key={term.id} type="button" className="chip" style={{ margin: '0 6px 6px 0' }} onClick={() => openTerm(term.id)}>
+            <button key={term.id} type="button" className="term-tag" onClick={() => openTerm(term.id)}>
               {term.alias}
             </button>
           ))}
-        </p>
+        </div>
       ) : null}
       <div style={{ margin: '1rem 0' }}>
         <Lab lessonId={lesson.id} />
@@ -100,12 +121,14 @@ export function LessonArticle({
       <div className="lesson-grid">
         <div>
           {parsed.intro ? (
-            <MarkdownView markdown={parsed.intro} fromFile={lesson.file} headings={parsed.introHeadings} onHash={jump} />
+            <div className="reading">
+              <MarkdownView markdown={parsed.intro} fromFile={lesson.file} headings={parsed.introHeadings} onHash={jump} />
+            </div>
           ) : null}
           {parsed.sections.map((section) => {
             const shown = open[section.id]
             return (
-              <section key={section.id} className="section-card" id={section.id}>
+              <section key={section.id} className="lesson-section" id={section.id}>
                 <button type="button" className="section-toggle" aria-expanded={shown} onClick={() => setOpen((current) => ({ ...current, [section.id]: !current[section.id] }))}>
                   <h2>{section.title}</h2>
                   {section.deep ? <span className="badge">Deep dive · {section.minutes} min</span> : <span style={{ color: 'var(--muted)' }}>{shown ? 'Hide' : 'Show'}</span>}
@@ -113,7 +136,7 @@ export function LessonArticle({
                 {shown ? (
                   <MarkdownView markdown={section.markdown} fromFile={lesson.file} headings={section.headings} onHash={jump} />
                 ) : section.preview ? (
-                  <p style={{ color: 'var(--muted)', padding: '0 1rem 0.9rem', margin: 0 }}>{section.preview}…</p>
+                  <p style={{ color: 'var(--muted)', margin: '0 0 16px', maxWidth: '65ch' }}>{section.preview}…</p>
                 ) : null}
               </section>
             )
@@ -121,13 +144,16 @@ export function LessonArticle({
         </div>
         <aside className="toc">
           <p className="kicker">On this page</p>
-          {parsed.sections.map((section) => (
-            <button key={section.id} type="button" className="hit" onClick={() => jump(section.id)}>{section.title}</button>
+          {toc.map((section) => (
+            <button key={section.id} type="button" className={`hit ${activeId === section.id ? 'active' : ''}`} onClick={() => jump(section.id)}>{section.title}</button>
           ))}
         </aside>
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: '1.4rem', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 32, flexWrap: 'wrap', alignItems: 'center' }}>
         {adjacent.prev ? <Link className="btn" to={lessonRoute(adjacent.prev)}>← {adjacent.prev.title}</Link> : <span />}
+        <button type="button" className={`btn ${isComplete(lesson.id) ? 'btn-primary' : ''}`} onClick={() => toggleComplete(lesson.id)}>
+          {completeLabel}
+        </button>
         {adjacent.next ? <Link className="btn btn-primary" to={lessonRoute(adjacent.next)}>{adjacent.next.title} →</Link> : quizCount ? <Link className="btn btn-ember" to={`/learn/${lesson.moduleId}/quiz`}>Take the quiz</Link> : null}
       </div>
       {quizCount ? (

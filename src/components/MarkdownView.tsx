@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ReactElement, type ReactNode } from 'react'
+import { Children, isValidElement, memo, type ReactElement, type ReactNode } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import { Link } from 'react-router'
 import rehypeRaw from 'rehype-raw'
@@ -8,7 +8,7 @@ import type { ParsedHeading } from '../lib/markdown.ts'
 import { CodeBlock } from './CodeBlock.tsx'
 import { Mermaid } from './Mermaid.tsx'
 
-export function MarkdownView({
+export const MarkdownView = memo(function MarkdownView({
   markdown,
   fromFile,
   headings,
@@ -78,7 +78,7 @@ export function MarkdownView({
       </ReactMarkdown>
     </div>
   )
-}
+})
 
 function PreBlock({ children }: { children?: ReactNode }) {
   const child = Children.toArray(children).find(isValidElement) as

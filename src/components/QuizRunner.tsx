@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { getLesson, lessonRoute } from '../lib/curriculum.ts'
+import { pluralize } from '../lib/plural.ts'
 import type { Question } from '../lib/types.ts'
 
 export function QuizRunner({
@@ -10,6 +11,8 @@ export function QuizRunner({
   backTo,
   backLabel,
   onBack,
+  retryMissedTo,
+  retakeTo,
 }: {
   title: string
   questions: Question[]
@@ -17,6 +20,8 @@ export function QuizRunner({
   backTo: string
   backLabel: string
   onBack?: () => void
+  retryMissedTo?: string
+  retakeTo?: string
 }) {
   const deck = useMemo(() => questions, [questions])
   const [index, setIndex] = useState(0)
@@ -36,40 +41,50 @@ export function QuizRunner({
     )
   }
 
+  const reset = () => {
+    setIndex(0)
+    setPicked(null)
+    setChecked(false)
+    setCorrectCount(0)
+    setMissed([])
+    setDone(false)
+  }
+
   if (done) {
     const score = Math.round((correctCount / deck.length) * 100)
-    const tone = score >= 80 ? 'Strong' : score >= 60 ? 'Close' : 'Review'
+    const passed = score >= 80
+    const missedQuestions = deck.filter((question) => missed.includes(question.id))
     return (
-      <section className="card" style={{ padding: '1.3rem' }}>
-        <p className="kicker">Result</p>
-        <h1 className="serif" style={{ marginTop: 0 }}>{tone} · {score}%</h1>
-        <p>{correctCount} of {deck.length} correct. Missed questions stay attached to this module so you can retry only those.</p>
-        <ul>
-          {deck.filter((question) => missed.includes(question.id)).map((question) => {
+      <section className="card" style={{ padding: 24 }}>
+        <div className="score-head">
+          <div>
+            <p className="score-num">{score}%</p>
+            <p className="score-of">{correctCount} of {deck.length}</p>
+          </div>
+          <div style={{ minWidth: 160 }}>
+            <span className={`status-pill ${passed ? 'pass' : 'review'}`}>{passed ? 'Pass' : 'Review'}</span>
+            <div className="bar" style={{ marginTop: 12 }}><span style={{ width: `${score}%`, background: passed ? 'var(--good)' : 'var(--ember)' }} /></div>
+          </div>
+        </div>
+        <ul className="missed-list">
+          {missedQuestions.map((question) => {
             const lesson = getLesson(question.lessonId)
             return (
               <li key={question.id}>
-                {question.prompt.slice(0, 110)}
-                {lesson ? <> · <Link to={lessonRoute(lesson)}>review</Link></> : null}
+                <span className="miss-mark" aria-hidden>!</span>
+                <p className="miss-text">{question.prompt}</p>
+                {lesson ? <Link className="btn" to={lessonRoute(lesson)}>Review</Link> : <span />}
               </li>
             )
           })}
         </ul>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              setIndex(0)
-              setPicked(null)
-              setChecked(false)
-              setCorrectCount(0)
-              setMissed([])
-              setDone(false)
-            }}
-          >
-            Try again
-          </button>
+        <div className="result-actions">
+          {missedQuestions.length > 0 && retryMissedTo ? (
+            <Link className="btn btn-primary" to={retryMissedTo}>Retry {pluralize(missedQuestions.length, 'missed question', 'missed questions')}</Link>
+          ) : null}
+          {retakeTo ? <Link className="btn" to={retakeTo}>Retake full quiz</Link> : (
+            <button type="button" className="btn" onClick={reset}>Retake full quiz</button>
+          )}
           {onBack ? <button type="button" className="btn" onClick={onBack}>{backLabel}</button> : <Link className="btn" to={backTo}>{backLabel}</Link>}
         </div>
       </section>

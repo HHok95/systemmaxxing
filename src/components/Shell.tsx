@@ -37,38 +37,40 @@ export function Shell() {
   }, [])
 
   return (
-    <>
+    <div className="shell">
       <a className="skip" href="#main">Skip to content</a>
       <header className="shell-header">
-        <button type="button" className="icon-btn menu-btn" aria-label="Menu" onClick={() => setMenu((value) => !value)}>☰</button>
-        <NavLink to="/" className="brand">
-          <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden>
-            <rect width="32" height="32" rx="8" fill="currentColor" />
-            <circle cx="9" cy="16" r="3" fill="#fb923c" />
-            <circle cx="23" cy="9" r="3" fill="#5eead4" />
-            <circle cx="23" cy="23" r="3" fill="#fff7ed" />
-          </svg>
-          <span>Studio<small>AI engineering</small></span>
-        </NavLink>
-        <nav className="nav-links" aria-label="Primary">
-          {links.map(([to, label]) => (
-            <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : undefined)}>{label}</NavLink>
-          ))}
-        </nav>
-        <button type="button" className="search-pill" onClick={() => setSearchOpen(true)}>
-          <span className="label">Search lessons</span>
-          <kbd>⌘K</kbd>
-        </button>
-        <div className="header-stats" title="Stored in this browser">
-          <span>{streak}<span className="xp-label"> {streak === 1 ? 'day' : 'days'}</span><span className="stat-short">d</span></span>
-          <span className="stat-dot" aria-hidden>·</span>
-          <span className="xp-label">{xp} XP</span>
-          <span className="stat-dot xp-label" aria-hidden>·</span>
-          <span>{mastery}%</span>
+        <div className="header-inner">
+          <button type="button" className="icon-btn menu-btn" aria-label="Menu" onClick={() => setMenu((value) => !value)}>☰</button>
+          <NavLink to="/" className="brand">
+            <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden>
+              <rect width="32" height="32" rx="8" fill="currentColor" />
+              <circle cx="9" cy="16" r="3" fill="#fb923c" />
+              <circle cx="23" cy="9" r="3" fill="#5eead4" />
+              <circle cx="23" cy="23" r="3" fill="#fff7ed" />
+            </svg>
+            <span>Studio<small>AI engineering</small></span>
+          </NavLink>
+          <nav className="nav-links" aria-label="Primary">
+            {links.map(([to, label]) => (
+              <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : undefined)}>{label}</NavLink>
+            ))}
+          </nav>
+          <div className="header-end">
+            <button type="button" className="search-pill" onClick={() => setSearchOpen(true)}>
+              <span className="label">Search lessons</span>
+              <kbd>⌘K</kbd>
+            </button>
+            <div className="header-stats nums" title="Stored in this browser">
+              <span>{streak}d</span>
+              <span>{xp} XP</span>
+              <span>{mastery}%</span>
+            </div>
+            <button type="button" className="icon-btn" onClick={toggle} aria-label="Toggle color theme">
+              {theme === 'dark' ? '☀' : '☾'}
+            </button>
+          </div>
         </div>
-        <button type="button" className="icon-btn" onClick={toggle} aria-label="Toggle color theme">
-          {theme === 'dark' ? '☀' : '☾'}
-        </button>
       </header>
       <div className={`mobile-panel ${menu ? 'open' : ''}`}>
         {links.map(([to, label]) => (
@@ -87,6 +89,6 @@ export function Shell() {
       </footer>
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} onTerm={(id) => setTermId(id)} />
       <GlossaryDrawer termId={termId} onClose={() => setTermId(null)} />
-    </>
+    </div>
   )
 }
