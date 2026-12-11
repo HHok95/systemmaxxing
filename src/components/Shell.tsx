@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { getLesson, getModule } from '../lib/curriculum.ts'
 import { useProgress } from '../lib/progress.tsx'
 import { useTheme } from '../lib/theme.tsx'
 import { SearchDialog } from './SearchDialog.tsx'
@@ -23,6 +24,7 @@ export function Shell() {
   useEffect(() => {
     setMenu(false)
     setSearchOpen(false)
+    document.title = pageTitle(location.pathname)
   }, [location.pathname])
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export function Shell() {
               <circle cx="23" cy="9" r="3" fill="#5eead4" />
               <circle cx="23" cy="23" r="3" fill="#fff7ed" />
             </svg>
-            <span>Studio<small>AI engineering</small></span>
+            <span>Systemmaxxing<small>AI engineering</small></span>
           </NavLink>
           <nav className="nav-links" aria-label="Primary">
             {links.map(([to, label]) => (
@@ -84,11 +86,27 @@ export function Shell() {
         <div className="page" style={{ padding: 0 }}>
           Curriculum text © 2026 Om Bharatiya, MIT License, from{' '}
           <a href="https://github.com/ombharatiya/ai-system-design-guide">ai-system-design-guide</a>
-          {' '}at commit 10bdeb25. This studio is an independent interface. Progress stays in localStorage on this device.
+          {' '}at commit 10bdeb25. Systemmaxxing is an independent interface. Progress stays in localStorage on this device.
         </div>
       </footer>
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} onTerm={(id) => setTermId(id)} />
       <GlossaryDrawer termId={termId} onClose={() => setTermId(null)} />
     </div>
   )
+}
+
+function pageTitle(pathname: string) {
+  if (pathname === '/') return 'Systemmaxxing'
+  if (pathname === '/map') return 'Map · Systemmaxxing'
+  if (pathname === '/arena') return 'Arena · Systemmaxxing'
+  if (pathname === '/glossary') return 'Glossary · Systemmaxxing'
+  const reference = pathname.match(/^\/reference\/([^/]+)$/)
+  if (reference) return `${getLesson(`reference/${reference[1]}`)?.title ?? 'Reference'} · Systemmaxxing`
+  const quiz = pathname.match(/^\/learn\/([^/]+)\/quiz$/)
+  if (quiz) return `${getModule(quiz[1])?.title ?? 'Module'} quiz · Systemmaxxing`
+  const lesson = pathname.match(/^\/learn\/([^/]+)\/([^/]+)$/)
+  if (lesson) return `${getLesson(`${lesson[1]}/${lesson[2]}`)?.title ?? 'Lesson'} · Systemmaxxing`
+  const mod = pathname.match(/^\/learn\/([^/]+)$/)
+  if (mod) return `${getModule(mod[1])?.title ?? 'Module'} · Systemmaxxing`
+  return 'Systemmaxxing'
 }

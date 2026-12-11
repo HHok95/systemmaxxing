@@ -1,4 +1,4 @@
-# AI Engineering Studio
+# Systemmaxxing
 
 An interactive course for the MIT-licensed [AI System Design Guide](https://github.com/ombharatiya/ai-system-design-guide) by Om Bharatiya. The markdown is vendored in `content/` at commit `10bdeb25` and bundled into a static site. There is no backend and no database. Progress, quiz scores, streak, and XP live in `localStorage`.
 
@@ -40,4 +40,4 @@ The catalog stores titles, summaries, takeaways, headings, read time, and a shor
 
 ## Attribution
 
-Curriculum text © 2026 Om Bharatiya, MIT License. See `content/LICENSE` and `NOTICE`. The studio interface is separate and is also MIT; see `LICENSE`.
+Curriculum text © 2026 Om Bharatiya, MIT License. See `content/LICENSE` and `NOTICE`. The Systemmaxxing interface is separate and is also MIT; see `LICENSE`.

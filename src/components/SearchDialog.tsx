@@ -32,7 +32,7 @@ export function SearchDialog({ open, onClose, onTerm }: { open: boolean; onClose
         className="dialog"
         role="dialog"
         aria-modal="true"
-        aria-label="Search the studio"
+        aria-label="Search Systemmaxxing"
         onClick={(event) => event.stopPropagation()}
       >
         <input

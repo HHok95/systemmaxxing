@@ -20,7 +20,7 @@ export default function App() {
         <Route path="learn/:moduleId" element={<ModulePage />} />
         <Route path="learn/:moduleId/quiz" element={<QuizPage />} />
         <Route path="learn/:moduleId/:lessonId" element={<LessonPage />} />
-        <Route path="*" element={<div className="page"><h1 className="serif">That page is not in the studio.</h1></div>} />
+        <Route path="*" element={<div className="page"><h1 className="serif">That page is not on Systemmaxxing.</h1></div>} />
       </Route>
     </Routes>
   )
